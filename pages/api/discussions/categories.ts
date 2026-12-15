@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { addCorsHeaders } from '../../../lib/cors';
+import { READ_ONLY } from '../../../lib/readonly';
 import { ICategories, IError } from '../../../lib/types/adapter';
 import { getAppAccessToken } from '../../../services/github/getAppAccessToken';
 import { getDiscussionCategories } from '../../../services/github/getDiscussionCategories';
@@ -13,7 +14,7 @@ export default async function DiscussionCategoriesApi(
   const params = { repo: req.query.repo as string };
   const result = { repositoryId: '', categories: [] };
 
-  let token = req.headers.authorization?.split('Bearer ')[1];
+  let token = READ_ONLY ? undefined : req.headers.authorization?.split('Bearer ')[1];
   if (!token) {
     try {
       token = await getAppAccessToken(params.repo);

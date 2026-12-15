@@ -1,6 +1,7 @@
 import { SmileyIcon } from '@primer/octicons-react';
 import { useCallback, useContext, useState } from 'react';
 import { AuthContext } from '../lib/context';
+import { READ_ONLY } from '../lib/readonly';
 import { useComponentVisible } from '../lib/hooks';
 import { IReactionGroups } from '../lib/types/adapter';
 import { Reaction, Reactions } from '../lib/reactions';
@@ -94,12 +95,14 @@ export default function ReactButtons({
                 disabled={!token}
                 onClick={() => react(key)}
                 aria-label={
-                  token
-                    ? t('addTheReaction', { reaction: t(key) })
-                    : t('youMustBeSignedInToAddReactions')
+                  READ_ONLY
+                    ? t('peopleReactedWith', { count, reaction: t(key), emoji: t('emoji') })
+                    : token
+                      ? t('addTheReaction', { reaction: t(key) })
+                      : t('youMustBeSignedInToAddReactions')
                 }
                 title={
-                  token
+                  token || READ_ONLY
                     ? t('peopleReactedWith', { count, reaction: t(key), emoji: t('emoji') })
                     : t('youMustBeSignedInToAddReactions')
                 }
@@ -117,7 +120,7 @@ export default function ReactButtons({
 
   return (
     <>
-      {variant !== 'groupsOnly' ? (
+      {variant !== 'groupsOnly' && !READ_ONLY ? (
         <details
           ref={ref}
           className="gsc-reactions-menu"

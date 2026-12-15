@@ -1,10 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { encodeState } from '../../../lib/oauth/state';
 import { env } from '../../../lib/variables';
+import { READ_ONLY, READ_ONLY_ERROR } from '../../../lib/readonly';
 
 const GITHUB_OAUTH_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
 
 export default async function OAuthAuthorizeApi(req: NextApiRequest, res: NextApiResponse) {
+  if (READ_ONLY) {
+    res.status(404).json({ error: READ_ONLY_ERROR });
+    return;
+  }
+
   const appReturnUrl = req.query.redirect_uri as string;
 
   if (!appReturnUrl) {

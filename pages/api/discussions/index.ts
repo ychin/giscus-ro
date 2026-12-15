@@ -8,6 +8,7 @@ import { getAppAccessToken } from '../../../services/github/getAppAccessToken';
 import { addCorsHeaders } from '../../../lib/cors';
 import { digestMessage } from '../../../lib/utils';
 import { check } from '../../../services/github/oauth';
+import { READ_ONLY, READ_ONLY_ERROR } from '../../../lib/readonly';
 
 async function get(req: NextApiRequest, res: NextApiResponse<IGiscussion | IError>) {
   const params = {
@@ -25,7 +26,7 @@ async function get(req: NextApiRequest, res: NextApiResponse<IGiscussion | IErro
     params.first = 20;
   }
 
-  const userToken = req.headers.authorization?.split('Bearer ')[1];
+  const userToken = READ_ONLY ? undefined : req.headers.authorization?.split('Bearer ')[1];
   let token = userToken;
   if (!token) {
     try {
@@ -51,7 +52,7 @@ async function get(req: NextApiRequest, res: NextApiResponse<IGiscussion | IErro
     const error = response.errors[0];
     if (error?.message?.includes('API rate limit exceeded')) {
       let message = `API rate limit exceeded for ${params.repo}`;
-      if (!userToken) {
+      if (!userToken && !READ_ONLY) {
         message += '. Sign in to increase the rate limit';
       }
       res.status(429).json({ error: message });
@@ -126,6 +127,10 @@ async function post(req: NextApiRequest, res: NextApiResponse<{ id: string } | I
 export default async function DiscussionsApi(req: NextApiRequest, res: NextApiResponse) {
   addCorsHeaders(req, res);
   if (req.method === 'POST') {
+    if (READ_ONLY) {
+      res.status(405).json({ error: READ_ONLY_ERROR });
+      return;
+    }
     await post(req, res);
     return;
   }

@@ -5,6 +5,7 @@ import Widget from '../components/Widget';
 import { assertOrigin } from '../lib/config';
 import { ConfigContext, ThemeContext } from '../lib/context';
 import { decodeState } from '../lib/oauth/state';
+import { READ_ONLY } from '../lib/readonly';
 import { InputPosition, ISetConfigMessage } from '../lib/types/giscus';
 import { cleanSessionParam, getOriginHost } from '../lib/utils';
 import { env, Theme } from '../lib/variables';
@@ -14,7 +15,7 @@ import { availableLanguages } from '../lib/i18n';
 import Router from 'next/router';
 
 export async function getServerSideProps({ query, res }: GetServerSidePropsContext) {
-  const session = (query.session as string) || '';
+  const session = READ_ONLY ? '' : (query.session as string) || '';
   const repo = (query.repo as string) || '';
   const term = cleanSessionParam((query.term as string) || '');
   const category = (query.category as string) || '';

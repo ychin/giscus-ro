@@ -8,6 +8,7 @@ import CommentBox from './CommentBox';
 import ReactButtons from './ReactButtons';
 import Reply from './Reply';
 import { AuthContext } from '../lib/context';
+import { READ_ONLY } from '../lib/readonly';
 import { useDateFormatter, useGiscusTranslation, useRelativeTimeFormatter } from '../lib/i18n';
 
 interface ICommentProps {
@@ -163,9 +164,15 @@ export default function Comment({
                 // TODO: Remove `true ||` when GitHub allows upvote with app-issued user tokens
                 // https://github.com/orgs/community/discussions/3968
                 disabled={true || !token || !comment.viewerCanUpvote}
-                aria-label={token ? t('upvote') : t('youMustBeSignedInToUpvote')}
+                aria-label={
+                  READ_ONLY
+                    ? t('upvotes', { count: comment.upvoteCount })
+                    : token
+                      ? t('upvote')
+                      : t('youMustBeSignedInToUpvote')
+                }
                 title={
-                  token
+                  token || READ_ONLY
                     ? t('upvotes', { count: comment.upvoteCount })
                     : t('youMustBeSignedInToUpvote')
                 }

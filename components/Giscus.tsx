@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext, ConfigContext } from '../lib/context';
+import { READ_ONLY } from '../lib/readonly';
 import { Trans, useGiscusTranslation } from '../lib/i18n';
 import { emitData } from '../lib/messages';
 import { CommentOrder, IMetadataMessage } from '../lib/types/giscus';
@@ -76,8 +77,9 @@ export default function Giscus({ onDiscussionCreateRequest, onError }: IGiscusPr
     !data.error && !data.isNotFound && !data.isLoading && data.totalReplyCount > 0;
 
   const shouldShowCommentBox =
-    (data.isRateLimited && !token) ||
-    (!data.isLoading && !data.isLocked && (!data.error || (data.isNotFound && !number)));
+    !READ_ONLY &&
+    ((data.isRateLimited && !token) ||
+      (!data.isLoading && !data.isLocked && (!data.error || (data.isNotFound && !number))));
 
   if (data.isLoading) {
     return (
