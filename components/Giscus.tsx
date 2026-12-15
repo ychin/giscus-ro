@@ -7,6 +7,7 @@ import { CommentOrder, IMetadataMessage } from '../lib/types/giscus';
 import { useFrontBackDiscussion } from '../services/giscus/discussions';
 import Comment from './Comment';
 import CommentBox from './CommentBox';
+import CommentOnGitHubButton from './CommentOnGitHubButton';
 import ReactButtons from './ReactButtons';
 
 interface IGiscusProps {
@@ -61,7 +62,9 @@ export default function Giscus({ onDiscussionCreateRequest, onError }: IGiscusPr
     return id;
   };
 
-  const mainCommentBox = (
+  const mainCommentBox = READ_ONLY ? (
+    <CommentOnGitHubButton url={data.discussion.url} />
+  ) : (
     <CommentBox
       discussionId={data.discussion.id}
       context={repo}
@@ -76,10 +79,12 @@ export default function Giscus({ onDiscussionCreateRequest, onError }: IGiscusPr
   const shouldShowReplyCount =
     !data.error && !data.isNotFound && !data.isLoading && data.totalReplyCount > 0;
 
-  const shouldShowCommentBox =
-    !READ_ONLY &&
-    ((data.isRateLimited && !token) ||
-      (!data.isLoading && !data.isLocked && (!data.error || (data.isNotFound && !number))));
+  // In read-only mode the "comment box" is a link to the discussion on GitHub,
+  // so it is only shown when the discussion exists and accepts comments.
+  const shouldShowCommentBox = READ_ONLY
+    ? !data.isLoading && !data.isLocked && !!data.discussion.url
+    : (data.isRateLimited && !token) ||
+      (!data.isLoading && !data.isLocked && (!data.error || (data.isNotFound && !number)));
 
   if (data.isLoading) {
     return (

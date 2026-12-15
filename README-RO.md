@@ -18,7 +18,9 @@ Server:
 
 Widget UI:
 
-- No comment box, sign-in button, or reply boxes.
+- No comment box, sign-in button, or reply boxes. In their place is a
+  "Comment on GitHub" button linking to the discussion. It is hidden when no
+  discussion exists yet for the page, or when the discussion is locked.
 - Reactions and upvotes are shown as counts only; the add-reaction menu is hidden.
 
 `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ENCRYPTION_PASSWORD` are unused
