@@ -1,3 +1,4 @@
+import { READ_ONLY } from './readonly';
 import { isEmpty } from './utils';
 
 export class CustomError extends Error {
@@ -16,6 +17,10 @@ export async function fetcher([input, init]: Parameters<typeof fetch>) {
   const data = await res.json();
   if (!res.ok) {
     throw new CustomError(data?.error || res.statusText, res.status, data);
+  }
+  // See the read-only not-found response in pages/api/discussions/index.ts.
+  if (READ_ONLY && data?.notFound) {
+    throw new CustomError(data.error, 404, data);
   }
   return data;
 }

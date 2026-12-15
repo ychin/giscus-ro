@@ -84,6 +84,13 @@ async function get(req: NextApiRequest, res: NextApiResponse<IGiscussion | IErro
   }
 
   if (!discussion) {
+    if (READ_ONLY) {
+      // A missing discussion is an expected state in read-only mode. Respond
+      // with 200 so that browsers don't log a failed request in the console of
+      // the embedding page; lib/fetcher.ts turns this back into a 404 error.
+      (res as NextApiResponse).status(200).json({ error: 'Discussion not found', notFound: true });
+      return;
+    }
     res.status(404).json({ error: 'Discussion not found' });
     return;
   }

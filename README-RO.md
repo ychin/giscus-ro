@@ -15,6 +15,9 @@ Server:
 - `GET /api/discussions` and `GET /api/discussions/categories` ignore any
   `Authorization` header and always read with the app installation token.
 - `/widget` ignores the `session` query parameter.
+- `GET /api/discussions` answers a missing discussion with HTTP 200 and
+  `{ "error": "Discussion not found", "notFound": true }` instead of 404, so
+  that pages without a discussion don't log errors in the browser console.
 
 Widget UI:
 

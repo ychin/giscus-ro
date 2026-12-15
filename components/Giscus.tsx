@@ -36,10 +36,13 @@ export default function Giscus({ onDiscussionCreateRequest, onError }: IGiscusPr
     useFrontBackDiscussion(query, token, orderBy);
 
   useEffect(() => {
+    // In read-only mode a missing discussion is an expected state, not an error:
+    // don't report it, so that client.js doesn't log a warning on the host page.
+    if (READ_ONLY && data.isNotFound) return;
     if (data.error && onError) {
       onError(data.error?.message);
     }
-  }, [data.error, onError]);
+  }, [data.error, data.isNotFound, onError]);
 
   useEffect(() => {
     if (!emitMetadata || !data.discussion.id) return;
