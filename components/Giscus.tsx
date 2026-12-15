@@ -95,6 +95,13 @@ export default function Giscus({ onDiscussionCreateRequest, onError }: IGiscusPr
     );
   }
 
+  // In read-only mode there is nothing to show or do when the discussion doesn't
+  // exist. The 1px placeholder is needed because client.js ignores a resize to 0,
+  // which would leave the iframe at the height of the loading indicator.
+  if (READ_ONLY && data.isNotFound) {
+    return <div className="gsc-not-found" style={{ height: 1 }} />;
+  }
+
   return (
     <div className="color-text-primary gsc-main">
       {reactionsEnabled && !data.isLoading && (shouldCreateDiscussion || !data.error) ? (
